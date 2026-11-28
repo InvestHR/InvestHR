@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvestHR – financijski plan</title>
+<meta name="description" content="Troškovi razvoja, model prihoda i projekcija prihoda platforme InvestHR za prve tri godine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --paper:#f4f7f4; --line:#dde4de; --ink:#141a16; --ink2:#55625a;
+    --green:#1d7a45; --green-dark:#145c33; --green-soft:#eaf4ed;
+    --c-sub:#145c33; --c-aum:#8cc8a0; --c-sf:#257de0; --c-b2b:#f47230; --c-ads:#f2a600;
+  }
+  *{box-sizing:border-box; border-radius:0}
+  html,body{margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans",system-ui,sans-serif; font-size:16px; line-height:1.5}
+  a{color:var(--green-dark)}
+  .num{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+  .page{max-width:980px; margin:0 auto; background:var(--bg); border-left:1px solid var(--line); border-right:1px solid var(--line); min-height:100vh}
+  header.top{display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:18px 32px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:3}
+  .brand{font-weight:700; font-size:18px; text-decoration:none; color:var(--ink)}
+  .brand b{color:var(--green)}
+  nav.links{display:flex; gap:24px; font-size:14px}
+  nav.links a{text-decoration:none; color:var(--ink2); font-weight:600; padding-bottom:3px; border-bottom:2px solid transparent}
+  nav.links a.on{color:var(--ink); border-bottom-color:var(--green)}
+  section{padding:44px 32px; border-bottom:1px solid var(--line)}
+  .label{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--green-dark); font-weight:600; margin-bottom:8px}
+  h1{font-size:44px; line-height:1.05; letter-spacing:-0.025em; margin:0 0 14px}
+  h1 span{color:var(--green)}
+  h2{font-size:26px; line-height:1.2; letter-spacing:-0.015em; margin:0 0 8px}
+  .lead{color:var(--ink2); max-width:640px; margin:0 0 28px}
+  .muted{color:var(--ink2); font-size:14px}
+  .kpis{display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line)}
+  .kpis > div{padding:18px 20px}
+  .kpis > div + div{border-left:1px solid var(--line)}
+  .kpis .v{font-size:30px; font-weight:600; letter-spacing:-0.02em; margin-top:4px}
+  /* troškovi */
+  .cost{border-top:1px solid var(--line)}
+  .cost details{border-bottom:1px solid var(--line)}
+  .cost summary{list-style:none; cursor:pointer; display:grid; grid-template-columns:minmax(0,260px) 1fr 140px; gap:20px; align-items:center; padding:16px 0}
+  .cost summary::-webkit-details-marker{display:none}
+  .cost summary:hover .bar i{background:var(--green-dark)}
+  .cost .name b{display:block}
+  .cost .name span{font-size:13px; color:var(--ink2)}
+  .bar{height:12px; background:#eef2ef}
+  .bar i{display:block; height:12px; background:var(--green); transition:width .6s ease-out}
+  .cost .val{text-align:right}
+  .cost .val small{display:block; color:var(--ink2); font-size:13px}
+  .cost .items{padding:0 0 16px; display:grid; grid-template-columns:minmax(0,260px) 1fr; gap:20px}
+  .cost .items table{grid-column:2; width:100%; border-collapse:collapse; font-size:14px}
+  .cost .items td{padding:7px 0; border-top:1px solid var(--line)}
+  .cost .items td:last-child{text-align:right}
+  .plus{display:inline-block; width:14px; color:var(--green-dark); font-weight:700}
+  details[open] .plus{transform:rotate(45deg)}
+  /* modeli prihoda */
+  .models{display:grid; grid-template-columns:repeat(2,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line)}
+  .model{padding:20px; border-right:1px solid var(--line); border-bottom:1px solid var(--line)}
+  .model .key{display:flex; align-items:center; gap:10px; font-weight:700; margin-bottom:6px}
+  .sw{width:12px; height:12px; flex-shrink:0}
+  .model .price{font-size:20px; font-weight:600; margin:6px 0}
+  .model p{margin:0; color:var(--ink2); font-size:14px}
+  .tag{font-size:11px; text-transform:uppercase; letter-spacing:0.08em; font-weight:600; padding:2px 6px; border:1px solid var(--line); color:var(--ink2); margin-left:auto}
+  .tag.base{border-color:var(--green); color:var(--green-dark)}
+  /* projekcija */
+  .toggles{display:flex; flex-wrap:wrap; gap:0; border:1px solid var(--line); margin-bottom:28px; width:fit-content; max-width:100%}
+  .toggles label{display:flex; align-items:center; gap:8px; padding:10px 14px; font-size:14px; cursor:pointer; border-right:1px solid var(--line); user-select:none}
+  .toggles label:last-child{border-right:0}
+  .toggles input{accent-color:var(--green); width:16px; height:16px}
+  .chart{display:grid; grid-template-columns:repeat(3,1fr); gap:28px; align-items:end; height:340px; border-bottom:1px solid var(--ink); padding:0 8px; position:relative}
+  .gl{position:absolute; left:0; right:0; border-top:1px solid #eef2ef; font-size:11px; color:var(--ink2)}
+  .gl span{position:absolute; top:-9px; left:-2px; background:#fff; padding-right:6px}
+  .col{display:flex; flex-direction:column; justify-content:flex-end; height:100%; position:relative; z-index:1; max-width:150px; margin:0 auto; width:100%}
+  .col .tot{position:absolute; left:-20px; right:-20px; text-align:center; font-weight:700; font-size:17px; transition:bottom .5s ease-out}
+  .seg{width:100%; transition:height .5s ease-out; border-top:2px solid #fff; position:relative}
+  .seg:hover{filter:brightness(0.92)}
+  .seg .tip{display:none; position:absolute; left:calc(100% + 8px); top:50%; transform:translateY(-50%); background:var(--ink); color:#fff; font-size:12px; padding:6px 8px; white-space:nowrap; z-index:5}
+  .seg:hover .tip{display:block}
+  .xl{display:grid; grid-template-columns:repeat(3,1fr); gap:28px; padding:10px 8px 0; text-align:center; font-weight:600}
+  .legend{display:flex; flex-wrap:wrap; gap:16px 22px; margin-top:22px; font-size:14px}
+  .legend span{display:flex; align-items:center; gap:8px}
+  table.data{width:100%; border-collapse:collapse; margin-top:28px; font-size:14px}
+  table.data th,table.data td{padding:10px 0; border-top:1px solid var(--line); text-align:right}
+  table.data th:first-child,table.data td:first-child{text-align:left}
+  table.data th{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink2); font-weight:600}
+  table.data tr.sum td{font-weight:700; border-top:1px solid var(--ink)}
+  table.data tr.off td{color:#a9b2ac; text-decoration:line-through}
+  /* pokrivenost */
+  .cover{margin-top:8px}
+  .cover .row{display:grid; grid-template-columns:160px 1fr 120px; gap:16px; align-items:center; padding:12px 0; border-top:1px solid var(--line)}
+  .cover .bar{height:22px}
+  .cover .bar i{height:22px}
+  .cover .bar.cost i{background:var(--ink)}
+  .mark{position:relative}
+  .mark::after{content:""; position:absolute; top:-6px; bottom:-6px; left:var(--at); border-left:2px dashed var(--ink)}
+  /* izvori */
+  .src{border-top:1px solid var(--line)}
+  .src > div{display:grid; grid-template-columns:200px 1fr 170px; gap:20px; padding:14px 0; border-bottom:1px solid var(--line); align-items:baseline}
+  .src b{font-weight:600}
+  .src .amt{text-align:right; font-weight:600}
+  .src .grp{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--green-dark); font-weight:600; padding:18px 0 6px; display:block; border-bottom:1px solid var(--line)}
+  footer{padding:28px 32px 40px; font-size:13px; color:var(--ink2)}
+  .cta{display:inline-block; padding:12px 18px; background:var(--green); color:#fff; text-decoration:none; font-weight:600; margin-top:8px}
+  .cta:hover{background:var(--green-dark)}
+  @media (max-width:720px){
+    header.top{padding:14px 18px} section{padding:34px 18px} footer{padding:24px 18px 34px}
+    h1{font-size:32px} h2{font-size:22px}
+    .kpis{grid-template-columns:1fr} .kpis > div + div{border-left:0; border-top:1px solid var(--line)}
+    .kpis .v{font-size:26px}
+    .cost summary{grid-template-columns:1fr 110px; gap:8px 12px}
+    .cost summary .bar{grid-column:1 / -1; grid-row:2}
+    .cost .items{grid-template-columns:1fr} .cost .items table{grid-column:1}
+    .models{grid-template-columns:1fr}
+    .chart{height:280px; gap:14px} .xl{gap:14px}
+    .col .tot{font-size:14px}
+    .seg .tip{left:50%; top:auto; bottom:calc(100% + 4px); transform:translateX(-50%)}
+    .cover .row{grid-template-columns:1fr 100px} .cover .row .bar{grid-column:1 / -1; grid-row:2}
+    .src > div{grid-template-columns:1fr; gap:2px} .src .amt{text-align:left}
+    nav.links{gap:16px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="index.html">Invest<b>HR</b></a>
+    <nav class="links"><a href="index.html">Demo aplikacije</a><a href="financije.html" class="on">Financijski plan</a></nav>
+  </header>
+
+  <section>
+    <div class="label">Financijski plan · prve 3 godine</div>
+    <h1>Koliko košta i <span>kako zarađuje.</span></h1>
+    <p class="lead">Troškovi razvoja po fazama, model prihoda i projekcija za prve tri godine. Osnova su pretplate i AUM naknada iz poslovnog plana, a dodatni izvori mogu se uključiti ili isključiti niže na stranici.</p>
+    <div class="kpis">
+      <div><div class="muted">Potrebna sredstva</div><div class="v num">255.000 €</div><div class="muted">razvoj 240.000 € i promocija 15.000 €</div></div>
+      <div><div class="muted">Prihodi u 3 godine</div><div class="v num" id="kTot">–</div><div class="muted" id="kTotSub">–</div></div>
+      <div><div class="muted">Pokrivenost troškova</div><div class="v num" id="kCov">–</div><div class="muted">break-even u 3. godini</div></div>
+    </div>
+  </section>
+
+  <section id="troskovi">
+    <div class="label">1 · Troškovi</div>
+    <h2>Gdje ide 255.000 €</h2>
+    <p class="lead">Najveći dio odlazi na razvoj MVP-a i na regulatornu fazu s licencom za skupno financiranje (ECSP). Klikni fazu za stavke.</p>
+    <div class="cost" id="cost"></div>
+    <p class="muted" style="margin-top:14px">Razvoj se može pojeftiniti za 30–40 % vlastitim znanjem i angažmanom razvojnih timova iz regije.</p>
+  </section>
+
+  <section id="model">
+    <div class="label">2 · Model prihoda</div>
+    <h2>Pet načina zarade</h2>
+    <p class="lead">Edukacija i simulacija ostaju besplatne. Platforma zarađuje na korisnicima koji žele više, na kapitalu koji prolazi kroz nju i na institucijama koje je koriste.</p>
+    <div class="models">
+      <div class="model"><div class="key"><i class="sw" style="background:var(--c-sub)"></i>Pretplate<span class="tag base">osnova</span></div>
+        <div class="price num">2,99 € / 5,99 € mj.</div>
+        <p>Premium Mladi (18–30) otključava mikro-ulaganja, portfelj i nagrade. Premium Pro (30+) dodaje naprednu analitiku i ECI score. Godišnja pretplata štedi oko 17 %.</p></div>
+      <div class="model"><div class="key"><i class="sw" style="background:var(--c-aum)"></i>AUM naknada<span class="tag base">osnova</span></div>
+        <div class="price num">0,75 % godišnje</div>
+        <p>Na novac koji je stvarno uložen u R&amp;D projekte, obračun na prosječni saldo. Ne naplaćuje se na otpisane projekte ni maloljetnicima. Naplaćuje se kad dosegne 2 € ili jednom godišnje.</p></div>
+      <div class="model"><div class="key"><i class="sw" style="background:var(--c-sf)"></i>Success fee<span class="tag">opcija</span></div>
+        <div class="price num">5 % prikupljenog</div>
+        <p>Plaća tvrtka, ne ulagač, i to samo ako kampanja uspije. Niže od Crowdcubea (7 %) i Seedrsa (6 %), što hrvatskim tvrtkama daje razlog da dođu na platformu.</p></div>
+      <div class="model"><div class="key"><i class="sw" style="background:var(--c-b2b)"></i>B2B licence<span class="tag">opcija</span></div>
+        <div class="price num">1.500–10.000 € god.</div>
+        <p>Škole i fakulteti za nastavu, inkubatori za radionice, banke i tvrtke za edukaciju klijenata pod svojim imenom. Prihod postoji već u 1. godini, prije licence.</p></div>
+      <div class="model"><div class="key"><i class="sw" style="background:var(--c-ads)"></i>Oglasi i sponzorirane lekcije<span class="tag">opcija</span></div>
+        <div class="price num">4 € / 1.000 prikaza · 2.000 € lekcija</div>
+        <p>Samo za punoljetne korisnike besplatnog plana, bez oglasa za rizične financijske proizvode. Vrjednije su jasno označene lekcije koje sponzorira banka ili burza.</p></div>
+      <div class="model" style="background:var(--green-soft)"><div class="key">Zašto ovakav miks</div>
+        <p style="color:var(--ink)">Platforme koje žive samo od sitnih naknada po transakciji teško opstaju. InvestHR ima stalnu pretplatu, a prihodi od AUM-a i success feeja rastu zajedno s kapitalom koji ide u hrvatske R&amp;D projekte.</p></div>
+    </div>
+  </section>
+
+  <section id="projekcija">
+    <div class="label">3 · Projekcija prihoda</div>
+    <h2>Prihodi u prve tri godine</h2>
+    <p class="lead">Bazični scenarij: 5.000, 20.000 i 50.000 registriranih korisnika, od kojih oko 5,3 % plaća paket. Realna ulaganja kreću u 13. mjesecu, nakon ECSP licence.</p>
+    <div class="toggles" role="group" aria-label="Dodatni izvori prihoda">
+      <label><input type="checkbox" data-opt="sf" checked>Success fee</label>
+      <label><input type="checkbox" data-opt="b2b" checked>B2B licence</label>
+      <label><input type="checkbox" data-opt="ads" checked>Oglasi i sponzorstva</label>
+    </div>
+    <div class="chart" id="chart" role="img" aria-label="Stupčasti prikaz prihoda po godinama i izvorima"></div>
+    <div class="xl"><div>1. godina</div><div>2. godina</div><div>3. godina</div></div>
+    <div class="legend" id="legend"></div>
+    <table class="data" id="table"></table>
+  </section>
+
+  <section id="pokrivenost">
+    <div class="label">4 · Prihodi i troškovi</div>
+    <h2>Pokrivaju li prihodi troškove?</h2>
+    <p class="lead">Kumulativni prihodi prve tri godine u odnosu na ukupne troškove iz poslovnog plana. Do prvih prihoda razliku pokrivaju vlastiti kapital, EU sredstva i povoljni krediti.</p>
+    <div class="cover" id="cover"></div>
+  </section>
+
+  <section id="izvori">
+    <div class="label">5 · Izvori financiranja</div>
+    <h2>Odakle dolazi početni kapital</h2>
+    <p class="lead">Kombinacija vlastitog kapitala, bespovratnih EU sredstava, državnih instrumenata i privatnih ulagača.</p>
+    <div class="src">
+      <span class="grp">Bespovratna sredstva</span>
+      <div><b>Erasmus+ KA2</b><span class="muted">Uz partnerstvo s najmanje tri institucije iz različitih zemalja EU</span><span class="amt num">150.000–400.000 €</span></div>
+      <div><b>Konkurentnost i kohezija 2021.–2027.</b><span class="muted">Bespovratno do 70 % prihvatljivih troškova</span><span class="amt num">do 70 %</span></div>
+      <div><b>ESF+</b><span class="muted">Financijska pismenost mladih i digitalne vještine</span><span class="amt">natječaj</span></div>
+      <span class="grp">Državni instrumenti</span>
+      <div><b>ESIF mali zajam</b><span class="muted">Rok otplate 10 godina, poček 2 godine</span><span class="amt num">25.000–50.000 €</span></div>
+      <div><b>HAMAG-BICRO jamstvo</b><span class="muted">Državno jamstvo za bankovni kredit</span><span class="amt num">do 80 % kredita</span></div>
+      <div><b>HBOR razvojni kredit</b><span class="muted">Za razvoj i rast poduzeća</span><span class="amt num">do 400.000 €</span></div>
+      <span class="grp">Privatni kapital</span>
+      <div><b>Osnivači</b><span class="muted">Temeljni kapital d.o.o. i vlastita sredstva</span><span class="amt num">od 2.500 €</span></div>
+      <div><b>Poslovni anđeli i VC fondovi</b><span class="muted">Ulazak dokapitalizacijom d.o.o.; EIF preko Erste banke osigurao je garancijsku liniju do 100 mil. € za inovativne MSP-ove</span><span class="amt">pregovori</span></div>
+    </div>
+  </section>
+
+  <footer>
+    Izvor troškova, cijena i izvora financiranja: poslovni plan InvestHR (Hrvatska pamet Hrvatskoj 2026., kategorija „Kapitalni genijalci”). Udio paketa Pro, iznosi ulaganja po korisniku, stope otpisa i dodatni izvori prihoda su procjene za plan. Svi iznosi su u eurima.
+    <br><a class="cta" href="index.html">Isprobaj demo aplikacije →</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+function nf(v){ return Math.round(v).toLocaleString("hr-HR") + " €"; }
+
+/* Troškovi po fazama (poslovni plan, pogl. 8.1) */
+var PHASES = [
+  { n:"Faza 0 · osnivanje", t:"0.–3. mjesec", v:22000, items:[["Osnivanje d.o.o.",2527],["Pravno savjetovanje",7000],["Infrastruktura i arhitektura",10000],["Poslovni plan za fondove",2500]] },
+  { n:"Faza 1 · MVP", t:"3.–9. mjesec · edukacija i simulacija", v:107000, items:[["Backend razvoj",35000],["Mobilna aplikacija",25000],["Web platforma",15000],["Edukacijski sadržaji",10000],["Simulacija ulaganja (ZSE integracija)",10000],["KYC/AML i GDPR",7000],["Testiranje",5000]] },
+  { n:"Faza 2 · crowdfunding", t:"9.–18. mjesec · ECSP licenca", v:66000, items:[["R&D crowdfunding modul (escrow, nadzorna ploča)",30000],["ECSP/HANFA licenca i pravni troškovi",15000],["Verifikacija projekata (ECI score)",8000],["Integracija s FINA/ZSE i plaćanjima",8000],["Sigurnost i penetracijsko testiranje",5000]] },
+  { n:"Faza 3 · skaliranje", t:"18.–36. mjesec", v:45000, items:[["Korisnička podrška",24000],["Hosting i infrastruktura",12000],["Sigurnosno održavanje",6000],["Računovodstvo i administracija",3000]] },
+  { n:"Marketing i promocija", t:"1.–24. mjesec", v:15000, items:[["Growth hacking",5000],["Edukacijska kampanja",4000],["Predlansiranje",3000],["B2B suradnje",3000]] }
+];
+var COST = 255000, max = 107000;
+var ch = document.getElementById("cost");
+ch.innerHTML = PHASES.map(function(p){
+  return '<details><summary><div class="name"><b><span class="plus">+</span> '+p.n+'</b><span>'+p.t+'</span></div>'+
+    '<div class="bar"><i style="width:0" data-w="'+(p.v/max*100).toFixed(1)+'"></i></div>'+
+    '<div class="val"><span class="num">'+nf(p.v)+'</span><small>'+Math.round(p.v/COST*100)+' %</small></div></summary>'+
+    '<div class="items"><div></div><table>'+p.items.map(function(i){return '<tr><td>'+i[0]+'</td><td class="num">'+nf(i[1])+'</td></tr>';}).join('')+'</table></div></details>';
+}).join('');
+
+/* Prihodi po godinama (bazični scenarij) */
+var S = [
+  { k:"sub", n:"Pretplate",            c:"var(--c-sub)", v:[9539,43899,119317], base:true },
+  { k:"aum", n:"AUM naknada",          c:"var(--c-aum)", v:[0,306,2489],        base:true },
+  { k:"sf",  n:"Success fee",          c:"var(--c-sf)",  v:[0,5234,28912] },
+  { k:"b2b", n:"B2B licence",          c:"var(--c-b2b)", v:[5500,29500,65000] },
+  { k:"ads", n:"Oglasi i sponzorstva", c:"var(--c-ads)", v:[464,7854,16636] }
+];
+var on = { sf:true, b2b:true, ads:true };
+var YMAX = 270000;
+document.getElementById("legend").innerHTML = S.map(function(s){ return '<span><i class="sw" style="background:'+s.c+'"></i>'+s.n+'</span>'; }).join('');
+
+function active(s){ return s.base || on[s.k]; }
+function draw(){
+  var tot=[0,0,0];
+  S.forEach(function(s){ if(active(s)) for(var y=0;y<3;y++) tot[y]+=s.v[y]; });
+  var gl=''; [50000,100000,150000,200000,250000].forEach(function(g){ gl+='<div class="gl" style="bottom:'+(g/YMAX*100)+'%"><span class="num">'+(g/1000)+'k</span></div>'; });
+  var cols='';
+  for(var y=0;y<3;y++){
+    var segs='';
+    S.slice().reverse().forEach(function(s){
+      var v=active(s)?s.v[y]:0;
+      segs+='<div class="seg" style="background:'+s.c+';height:'+(v/YMAX*100)+'%;'+(v?'':'border-top-width:0')+'"><span class="tip">'+s.n+': '+nf(v)+'</span></div>';
+    });
+    cols+='<div class="col"><div class="tot num" style="bottom:calc('+(tot[y]/YMAX*100)+'% + 6px)">'+nf(tot[y])+'</div>'+segs+'</div>';
+  }
+  var chart=document.getElementById("chart");
+  // čuvaj stupce radi animacije visina
+  if(!chart.dataset.ready){ chart.innerHTML=gl+cols; chart.dataset.ready=1; }
+  else {
+    var colEls=chart.querySelectorAll(".col");
+    for(var yy=0;yy<3;yy++){
+      var te=colEls[yy].querySelector(".tot"); te.textContent=nf(tot[yy]); te.style.bottom='calc('+(tot[yy]/YMAX*100)+'% + 6px)';
+      var segEls=colEls[yy].querySelectorAll(".seg"), rs=S.slice().reverse();
+      rs.forEach(function(s,i){ var v=active(s)?s.v[yy]:0; segEls[i].style.height=(v/YMAX*100)+'%'; segEls[i].style.borderTopWidth=v?'2px':'0'; segEls[i].querySelector(".tip").textContent=s.n+': '+nf(v); });
+    }
+  }
+  // tablica
+  var t='<tr><th>Izvor</th><th>1. godina</th><th>2. godina</th><th>3. godina</th><th>Ukupno</th></tr>';
+  S.forEach(function(s){
+    var sum=s.v[0]+s.v[1]+s.v[2];
+    t+='<tr class="'+(active(s)?'':'off')+'"><td><span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:'+s.c+'"></i>'+s.n+'</span></td>'+s.v.map(function(v){return '<td class="num">'+nf(v)+'</td>';}).join('')+'<td class="num">'+nf(sum)+'</td></tr>';
+  });
+  var all=tot[0]+tot[1]+tot[2];
+  t+='<tr class="sum"><td>Ukupno</td>'+tot.map(function(v){return '<td class="num">'+nf(v)+'</td>';}).join('')+'<td class="num">'+nf(all)+'</td></tr>';
+  document.getElementById("table").innerHTML=t;
+  // ključni pokazatelji i pokrivenost
+  var cov=all/COST*100, n=Object.keys(on).filter(function(k){return on[k];}).length;
+  document.getElementById("kTot").textContent=nf(all);
+  document.getElementById("kTotSub").textContent= n? 'osnova i '+n+' '+(n===1?'dodatni izvor':'dodatna izvora') : 'samo osnova: pretplate i AUM';
+  document.getElementById("kCov").textContent=Math.round(cov)+" %";
+  var M=Math.max(all,COST)*1.05;
+  document.getElementById("cover").innerHTML=
+    '<div class="row"><b>Troškovi</b><div class="bar cost"><i style="width:'+(COST/M*100)+'%"></i></div><span class="num" style="text-align:right">'+nf(COST)+'</span></div>'+
+    '<div class="row"><b>Prihodi</b><div class="bar mark" style="--at:'+(COST/M*100)+'%"><i style="width:'+(all/M*100)+'%"></i></div><span class="num" style="text-align:right">'+nf(all)+'</span></div>'+
+    '<div class="row" style="grid-template-columns:1fr"><span class="muted">Prihodi pokrivaju <b style="color:var(--ink)">'+Math.round(cov)+' %</b> troškova prve tri godine. Crtkana linija označava razinu troškova.'+(cov<100?' Razliku do pokrića financiraju EU sredstva i povoljni krediti.':'')+'</span></div>';
+}
+document.querySelectorAll("[data-opt]").forEach(function(c){ c.onchange=function(){ on[c.dataset.opt]=c.checked; draw(); }; });
+draw();
+
+/* animacija traka troškova kad se pojave na ekranu */
+var bars=document.querySelectorAll("#cost .bar i");
+function grow(){ bars.forEach(function(b){ b.style.width=b.dataset.w+"%"; }); }
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(e){ if(e[0].isIntersecting){ grow(); io.disconnect(); } },{threshold:0.2});
+  io.observe(document.getElementById("cost"));
+} else grow();
+})();
+</script>
+</body>
+</html>
