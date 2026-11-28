@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvestHR – demo aplikacije</title>
+<meta name="description" content="Demo aplikacije InvestHR: financijska edukacija, simulacija ulaganja i mikro-ulaganja od 10 € u R&D projekte hrvatskih tvrtki.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --paper:#f4f7f4; --line:#dde4de; --ink:#141a16; --ink2:#55625a;
+    --green:#1d7a45; --green-dark:#145c33; --green-soft:#eaf4ed; --warn-soft:#fbf6e8; --warn-line:#eadfbe; --neg:#a8321f;
+  }
+  *{box-sizing:border-box; border-radius:0}
+  html,body{margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans",system-ui,sans-serif; font-size:15px; line-height:1.45; -webkit-text-size-adjust:100%}
+  button,input,select{font:inherit; color:inherit}
+  a{color:var(--green-dark)}
+  .num{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+  .app{max-width:440px; min-height:100vh; margin:0 auto; background:var(--bg); border-left:1px solid var(--line); border-right:1px solid var(--line); display:flex; flex-direction:column}
+  header.top{padding:16px 20px 12px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+  .brand{font-weight:700; font-size:17px; letter-spacing:-0.01em}
+  .brand b{color:var(--green); font-weight:700}
+  .meta{font-size:13px; color:var(--ink2); text-align:right}
+  main{flex:1; padding:20px 20px 28px}
+  h1{font-size:22px; line-height:1.25; margin:0 0 8px; letter-spacing:-0.01em}
+  h2{font-size:12px; margin:26px 0 8px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink2); font-weight:600}
+  p{margin:0 0 12px}
+  .lead{color:var(--ink2); margin-bottom:18px}
+  .label{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--green-dark); font-weight:600; margin-bottom:4px}
+  .muted{color:var(--ink2); font-size:13px}
+  .pos{color:var(--green-dark)} .neg{color:var(--neg)}
+  .btn{display:block; width:100%; padding:14px 16px; border:1px solid var(--green); background:var(--green); color:#fff; font-weight:600; cursor:pointer; text-align:center}
+  .btn:hover{background:var(--green-dark); border-color:var(--green-dark)}
+  .btn.line{background:#fff; color:var(--green-dark)}
+  .btn.line:hover{background:var(--green-soft)}
+  .btn.small{display:inline-block; width:auto; padding:9px 14px; font-size:14px}
+  .btn:disabled{background:#eef1ee; border-color:var(--line); color:#8b968f; cursor:not-allowed}
+  .box{border:1px solid var(--line); padding:14px 16px; margin-bottom:12px; background:#fff}
+  .box.green{background:var(--green-soft); border-color:#cde3d4}
+  .box.warn{background:var(--warn-soft); border-color:var(--warn-line); color:#4a3700}
+  .row{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:11px 0; border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .item{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line)}
+  .item .t{font-weight:600}
+  .bar{height:6px; background:#e6ebe7; margin:10px 0 6px}
+  .bar > i{display:block; height:6px; background:var(--green)}
+  .steps{display:grid; grid-template-columns:repeat(5,1fr); gap:2px; margin:10px 0 6px}
+  .steps i{height:6px; background:#e6ebe7}
+  .steps i.on{background:var(--green)}
+  .opt{display:block; width:100%; text-align:left; padding:12px 14px; margin-bottom:8px; border:1px solid var(--line); background:#fff; cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--green)}
+  .opt.right{border-color:var(--green); background:var(--green-soft)}
+  .opt.wrong{border-color:var(--neg); background:#fbefec}
+  .seg{display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); margin-bottom:12px}
+  .seg button{padding:12px 0; border:0; border-right:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--green); color:#fff}
+  .filters{display:flex; border:1px solid var(--line); margin-bottom:6px; overflow-x:auto}
+  .filters button{flex:1; padding:10px 8px; border:0; border-right:1px solid var(--line); background:#fff; cursor:pointer; font-size:13px; white-space:nowrap}
+  .filters button:last-child{border-right:0}
+  .filters button.on{background:var(--ink); color:#fff}
+  label.chk{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); cursor:pointer}
+  label.chk:last-child{border-bottom:0}
+  label.chk input{margin-top:3px; accent-color:var(--green); width:18px; height:18px; flex-shrink:0}
+  .field{display:block; margin-bottom:14px}
+  .field span{display:block; font-size:13px; color:var(--ink2); margin-bottom:6px}
+  .field input,.field select{width:100%; padding:12px; border:1px solid var(--line); background:#fff}
+  .field input:focus,.field select:focus,.btn:focus-visible,button:focus-visible{outline:2px solid var(--green); outline-offset:1px}
+  .big{font-size:24px; font-weight:600; letter-spacing:-0.02em; white-space:nowrap}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); margin-bottom:12px}
+  .grid2 > div{padding:12px 14px}
+  .grid2 > div + div{border-left:1px solid var(--line)}
+  .trade{display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line)}
+  .trade button{padding:8px 10px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:13px}
+  .trade button:hover:not(:disabled){border-color:var(--green); color:var(--green-dark)}
+  .trade button:disabled{color:#a9b2ac; cursor:not-allowed}
+  .plan{border:1px solid var(--line); padding:14px 16px; margin-bottom:10px; cursor:pointer; display:block; background:#fff}
+  .plan.on{border:2px solid var(--green); padding:13px 15px}
+  .plan input{position:absolute; opacity:0; pointer-events:none}
+  .scale{display:inline-grid; grid-template-columns:repeat(5,10px); gap:2px; vertical-align:middle; margin-left:6px}
+  .scale i{height:10px; background:#e6ebe7}
+  .scale i.on{background:var(--green)}
+  nav.tabs{position:sticky; bottom:0; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); background:#fff; z-index:5}
+  nav.tabs[hidden]{display:none}
+  nav.tabs button{padding:13px 4px 16px; border:0; border-top:3px solid transparent; background:#fff; cursor:pointer; font-size:13px; color:var(--ink2); font-weight:600}
+  nav.tabs button.on{border-top-color:var(--green); color:var(--ink)}
+  .toast{position:fixed; left:50%; bottom:78px; transform:translateX(-50%); width:calc(100% - 40px); max-width:400px; background:var(--ink); color:#fff; padding:12px 14px; font-size:14px; display:none; z-index:10}
+  .toast.show{display:block}
+  .back{background:none; border:0; padding:0 0 14px; cursor:pointer; color:var(--green-dark); font-weight:600}
+  svg.chart{display:block; width:100%; height:120px; border-bottom:1px solid var(--line); margin-top:4px}
+  .foot{font-size:12px; color:var(--ink2); padding:14px 20px 18px; border-top:1px solid var(--line); background:#fff}
+  .foot button{background:none; border:0; padding:0; color:var(--green-dark); text-decoration:underline; cursor:pointer; font-size:12px}
+
+  /* 1. Uvodni ekran */
+  .hero{font-size:34px; line-height:1.08; letter-spacing:-0.025em; font-weight:700; margin:6px 0 16px}
+  .hero span{display:block; color:var(--green)}
+  .path{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 22px}
+  .path div{font-size:13px; color:var(--ink2)}
+  .path b{display:block; font-size:14px; color:var(--ink); margin:8px 0 2px}
+  .path i{display:block; height:4px; background:#e6ebe7; position:relative; overflow:hidden}
+  .path i::after{content:""; position:absolute; inset:0; background:var(--green); transform:scaleX(0); transform-origin:left; animation:fill .7s ease-out forwards}
+  .path div:nth-child(2) i::after{animation-delay:.6s}
+  .path div:nth-child(3) i::after{animation-delay:1.2s}
+  @keyframes fill{to{transform:scaleX(1)}}
+  .auto{display:flex; justify-content:space-between; align-items:center; gap:12px; border:1px solid var(--green); padding:12px 14px; margin-top:10px; background:#fff; cursor:pointer; width:100%; text-align:left}
+  .auto:hover{background:var(--green-soft)}
+  .auto b{color:var(--green-dark)}
+  .runbar{height:3px; background:var(--green); width:0; transition:width .4s}
+
+  /* 2. Animacija grafa i brojeva */
+  .seg-new{stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:draw .7s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  /* 6. Potvrda ulaganja */
+  .done-mark{display:block; margin:18px 0 14px}
+  .done-mark path{stroke-dasharray:60; stroke-dashoffset:60; animation:draw .6s .15s ease-out forwards}
+  .days{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:8px 0 4px}
+  .days i{height:28px; border:1px solid var(--green); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:12px; color:var(--green-dark)}
+  .days i.gone{background:var(--green); color:#fff}
+  .rise{animation:rise .5s ease-out both}
+  @keyframes rise{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+  /* 8. Prikaz na računalu: okvir mobitela + opis */
+  .intro{display:none}
+  @media (min-width:960px){
+    body{min-height:100vh}
+    .stage{min-height:100vh; display:grid; grid-template-columns:minmax(0,440px) 404px; gap:72px; justify-content:center; align-items:center; padding:40px}
+    .intro{display:block}
+    .intro .label{margin-bottom:10px}
+    .intro h1{font-size:40px; line-height:1.08; letter-spacing:-0.025em; margin-bottom:18px}
+    .intro h1 span{color:var(--green)}
+    .intro p{color:var(--ink2); font-size:16px; max-width:420px}
+    .intro ol{padding:0; margin:22px 0 28px; list-style:none; border-top:1px solid var(--line)}
+    .intro li{padding:12px 0; border-bottom:1px solid var(--line); display:grid; grid-template-columns:28px 1fr; font-size:15px}
+    .intro li b{color:var(--green)}
+    .intro .qr{display:flex; gap:16px; align-items:center}
+    .intro .qr svg{border:1px solid var(--line)}
+    .device{position:relative; transform:translateZ(0); border:7px solid var(--ink); background:#fff; width:404px; height:858px}
+    .device .app{height:100%; overflow-y:auto; border:0; max-width:none; min-height:0}
+    .toast{bottom:74px; position:absolute}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+<aside class="intro">
+  <div class="label">Hrvatska pamet Hrvatskoj 2026. · Kapitalni genijalci</div>
+  <h1>Nauči ulagati.<br><span>Uloži 10 € u hrvatsku inovaciju.</span></h1>
+  <p>InvestHR spaja financijsku edukaciju za mlade, simulaciju s virtualnim novcem i regulirana mikro-ulaganja u R&amp;D projekte hrvatskih tvrtki.</p>
+  <ol><li><b>1</b><span>Kratke lekcije s kvizom i tokenima</span></li><li><b>2</b><span>Simulacija: 1.000 V€ kroz 8 tjedana</span></li><li><b>3</b><span>Ulaganje od 10 € uz zaštitu ulagača (ECSP)</span></li></ol>
+  <div class="qr"><svg viewBox="0 0 37 37" width="148" height="148" role="img" aria-label="QR kod za ovu stranicu" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M4 4h7v1h-7zM12 4h2v1h-2zM17 4h1v1h-1zM19 4h1v1h-1zM22 4h3v1h-3zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h4v1h-4zM20 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h1v1h-1zM19 6h1v1h-1zM23 6h2v1h-2zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h3v1h-3zM18 7h1v1h-1zM21 7h2v1h-2zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h4v1h-4zM18 8h2v1h-2zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h3v1h-3zM17 9h1v1h-1zM20 9h4v1h-4zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM24 11h1v1h-1zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM17 12h1v1h-1zM21 12h2v1h-2zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h2v1h-2zM4 13h1v1h-1zM7 13h2v1h-2zM11 13h2v1h-2zM14 13h11v1h-11zM26 13h3v1h-3zM32 13h1v1h-1zM4 14h3v1h-3zM8 14h1v1h-1zM10 14h2v1h-2zM16 14h2v1h-2zM21 14h1v1h-1zM24 14h1v1h-1zM30 14h2v1h-2zM4 15h1v1h-1zM6 15h2v1h-2zM12 15h1v1h-1zM20 15h1v1h-1zM22 15h4v1h-4zM27 15h1v1h-1zM32 15h1v1h-1zM7 16h2v1h-2zM10 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM21 16h1v1h-1zM24 16h1v1h-1zM29 16h2v1h-2zM5 17h2v1h-2zM8 17h1v1h-1zM11 17h3v1h-3zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM25 17h2v1h-2zM30 17h3v1h-3zM5 18h2v1h-2zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM16 18h2v1h-2zM20 18h7v1h-7zM28 18h1v1h-1zM30 18h3v1h-3zM4 19h6v1h-6zM13 19h1v1h-1zM15 19h1v1h-1zM18 19h3v1h-3zM25 19h1v1h-1zM27 19h2v1h-2zM31 19h1v1h-1zM7 20h1v1h-1zM10 20h2v1h-2zM13 20h2v1h-2zM18 20h1v1h-1zM20 20h1v1h-1zM23 20h3v1h-3zM28 20h2v1h-2zM31 20h1v1h-1zM7 21h3v1h-3zM11 21h2v1h-2zM15 21h2v1h-2zM18 21h2v1h-2zM21 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h3v1h-3zM12 22h1v1h-1zM14 22h2v1h-2zM17 22h5v1h-5zM24 22h3v1h-3zM30 22h1v1h-1zM7 23h2v1h-2zM11 23h2v1h-2zM14 23h2v1h-2zM17 23h3v1h-3zM21 23h3v1h-3zM28 23h1v1h-1zM30 23h1v1h-1zM5 24h6v1h-6zM12 24h1v1h-1zM15 24h4v1h-4zM22 24h9v1h-9zM12 25h5v1h-5zM20 25h3v1h-3zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h2v1h-2zM15 26h1v1h-1zM18 26h1v1h-1zM20 26h2v1h-2zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM17 27h2v1h-2zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h2v1h-2zM32 27h1v1h-1zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM24 28h5v1h-5zM30 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h4v1h-4zM19 29h2v1h-2zM25 29h1v1h-1zM27 29h3v1h-3zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h3v1h-3zM16 30h3v1h-3zM20 30h3v1h-3zM24 30h2v1h-2zM27 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM17 31h1v1h-1zM20 31h1v1h-1zM22 31h1v1h-1zM24 31h2v1h-2zM27 31h3v1h-3zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM14 32h3v1h-3zM20 32h1v1h-1zM22 32h1v1h-1zM24 32h1v1h-1zM26 32h3v1h-3zM31 32h1v1h-1z" fill="#141a16"/></svg><p class="muted" style="margin:0;max-width:200px">Skeniraj i isprobaj demo na svom mobitelu.</p></div>
+  <p style="margin-top:28px"><a href="financije.html" style="font-weight:600">Financijski plan: troškovi i model prihoda →</a></p>
+</aside>
+<div class="device">
+<div class="app" id="app">
+  <div class="runbar" id="runbar"></div>
+  <header class="top">
+    <div class="brand">Invest<b>HR</b></div>
+    <div style="display:flex;gap:14px;align-items:baseline"><div class="meta" id="hdr">Demo</div><a href="financije.html" style="font-size:13px;font-weight:600;white-space:nowrap">Financije</a></div>
+  </header>
+  <main id="view" aria-live="polite"></main>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="learn">Učenje</button>
+    <button data-tab="sim">Simulacija</button>
+    <button data-tab="projects">Projekti</button>
+    <button data-tab="profile">Portfelj</button>
+  </nav>
+  <div class="foot">Demo za prezentaciju projekta InvestHR (Hrvatska pamet Hrvatskoj 2026.). Projekti, tvrtke i iznosi su izmišljeni i ništa se ne naplaćuje. Napredak se sprema samo na ovom uređaju. <button id="reset" type="button">Kreni ispočetka</button> · <a href="financije.html">Financijski plan</a></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== Sadržaj ===== */
+var LEVELS = ["Početnik","Istraživač","Ulagač","Analitičar","Impact investitor"];
+
+var LESSONS = [
+  { id:"l1", title:"Što je dionica?", min:3,
+    text:["Dionica je mali dio vlasništva u tvrtki. Ako tvrtka raste i zarađuje, vrijednost dionice obično raste, a ponekad dobiješ i dio dobiti (dividendu).",
+          "Ako tvrtka posluje loše, vrijednost pada. Dionica nikad nije zajamčena zarada."],
+    q:{ text:"Što kupuješ kad kupiš dionicu?", opts:["Zajam koji ti tvrtka mora vratiti","Mali dio vlasništva u tvrtki","Zajamčeni godišnji prinos"], a:1 } },
+  { id:"l2", title:"ETF i diversifikacija", min:4,
+    text:["ETF je fond kojim jednom kupnjom ulažeš u stotine tvrtki. Ako jedna tvrtka padne, ostale ublaže gubitak.",
+          "To je diversifikacija: novac rasporediš na više mjesta umjesto da sve uložiš u jedno."],
+    q:{ text:"Zašto je ETF manje rizičan od jedne dionice?", opts:["Jer ga jamči država","Jer je novac raspoređen na mnogo tvrtki","Jer uvijek raste"], a:1 } },
+  { id:"l3", title:"Rizik i R&D projekti", min:5, unlock:true,
+    text:["R&D (istraživanje i razvoj) projekt je ulaganje u novu tehnologiju koja tek treba doći na tržište. Može donijeti velik povrat, ali može i propasti.",
+          "Zato EU uredba o skupnom financiranju (ECSP) traži da prije prvog ulaganja pokažeš da razumiješ rizik i da uložiš samo iznos koji si spreman izgubiti. Ulaganje u projekt nije štednja."],
+    q:{ text:"Koliko bi trebao uložiti u jedan rizični R&D projekt?", opts:["Svu ušteđevinu, ako vjerujem u projekt","Samo iznos koji sam spreman izgubiti","Najmanje polovicu plaće"], a:1 } }
+];
+
+/* Tjedni prinosi (%) – isti slijed za svakog korisnika, tjedan po tjedan */
+var ASSETS = [
+  { id:"etf", name:"ETF europskih dionica", sub:"Široko diversificiran", r:[0.8,-0.4,1.1,0.6,-0.9,1.3,0.5,0.7] },
+  { id:"zse", name:"Dionica sa Zagrebačke burze", sub:"Jedna tvrtka", r:[2.1,-1.8,3.0,-0.6,1.5,-2.2,2.8,1.0] },
+  { id:"rd",  name:"Simulirani R&D projekt", sub:"Agritech, visok rizik", r:[0,0,-1.5,0,4.0,0,-2.0,6.0] }
+];
+var WEEKS = 8, START = 1000;
+/* Anonimni rezultati vršnjaka nakon istog broja tjedana (%), za rang listu */
+var PEERS = [-6.2,-4.1,-3.0,-2.2,-1.5,-0.9,-0.4,0.1,0.6,1.0,1.4,1.9,2.3,2.8,3.3,3.9,4.6,5.4,6.5,8.1];
+
+var PROJECTS = [
+  { id:"p1", sector:"Agritech", name:"Senzori za pametno navodnjavanje", model:"Udio u dobiti", risk:3, eci:4,
+    goal:40000, raised:25600,
+    about:"Senzori vlage tla koji poljoprivrednicima javljaju kad i koliko zalijevati. Sredstva idu u izradu i testiranje 200 senzora na tri farme.",
+    kiis:["Cilj prikupljanja: 40.000 €","Rok prikupljanja: 60 dana","Povrat: udio u dobiti od prodaje senzora kroz 5 godina","Glavni rizik: proizvod možda neće stići na tržište"] },
+  { id:"p2", sector:"Zdravlje", name:"Uređaj za ranu dijagnostiku", model:"Nagrada + udio u dobiti", risk:4, eci:5,
+    goal:60000, raised:22800,
+    about:"Prijenosni uređaj za brzi test u ordinaciji obiteljske medicine. Sredstva idu u prototip i kliničku provjeru.",
+    kiis:["Cilj prikupljanja: 60.000 €","Rok prikupljanja: 90 dana","Povrat: udio u dobiti nakon certifikacije","Glavni rizik: certifikacija može kasniti ili ne uspjeti"] },
+  { id:"p3", sector:"Energija", name:"Pohrana energije za kućanstva", model:"Udio u dobiti", risk:3, eci:4,
+    goal:50000, raised:40500,
+    about:"Baterijski sustav za kućanstva sa solarnim panelima. Sredstva idu u testnu seriju od 30 uređaja.",
+    kiis:["Cilj prikupljanja: 50.000 €","Rok prikupljanja: 45 dana","Povrat: udio u dobiti od prodaje kroz 4 godine","Glavni rizik: konkurencija velikih proizvođača"] }
+];
+
+var PLANS = {
+  free:{ name:"Besplatno", price:"0 €", text:"Sve lekcije, simulacija, pregled projekata, praćenje najviše 2 projekta." },
+  young:{ name:"Premium Mladi", price:"2,99 €/mj.", text:"Uz besplatno: mikro-ulaganja u R&D projekte, praćenje portfelja, bodovi i nagrade." },
+  pro:{ name:"Premium Pro", price:"5,99 €/mj.", text:"Uz Premium Mladi: napredna analitika, ECI score projekata, osobni izvještaji." }
+};
+var AUM_FEE = 0.0075;
+
+/* ===== Stanje ===== */
+var KEY = "investhr-demo-v2";
+function fresh(){
+  return { user:null, tokens:0, done:{}, voucher:0, voucherUsed:false, plan:"free", watch:[], tab:"learn", screen:null,
+           sim:{ week:0, cash:START, units:{etf:0,zse:0,rd:0}, prices:{etf:100,zse:100,rd:100}, history:[START], started:false },
+           challenge:false, investments:[] };
+}
+var S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ===== Pomoćne ===== */
+var view = document.getElementById("view");
+function nf(v,d){ return v.toLocaleString("hr-HR",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function eur(v,d){ return nf(v, d===undefined?2:d) + " €"; }
+function veur(v){ return nf(v,2) + " V€"; }
+function pct(v){ return ((v>0?"+":v<0?"−":"") + nf(Math.abs(v),1) + " %"); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function scale(n){ var h='<span class="scale" aria-hidden="true">'; for(var i=1;i<=5;i++) h+='<i class="'+(i<=n?'on':'')+'"></i>'; return h+'</span>'; }
+function doneCount(){ return LESSONS.filter(function(l){return S.done[l.id];}).length; }
+function level(){ var d=doneCount(); return (d>=1?1:0)+(d>=3?1:0)+(S.sim.week>=4?1:0)+(S.investments.length?1:0); }
+function simValue(){ var v=S.sim.cash; ASSETS.forEach(function(a){ v+=S.sim.units[a.id]*S.sim.prices[a.id]; }); return v; }
+function unlocked(){ return !!S.done.l3 && S.sim.week>=4; }
+function invested(){ return S.investments.reduce(function(s,i){return s+i.amount;},0); }
+function impact(){ return Math.round(S.investments.reduce(function(s,i){ var p=byId(i.pid); return s + i.amount*p.eci; },0)); }
+function byId(id){ return PROJECTS.filter(function(p){return p.id===id;})[0]; }
+var tt;
+function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("show");},2800); }
+function top(){ var a=document.getElementById("app"); if(a) a.scrollTop=0; window.scrollTo(0,0); }
+function go(tab,screen){ S.tab=tab; S.screen=screen||null; save(); render(); top(); }
+function countUp(el,from,to,fmt){ if(!el) return; var t0=performance.now(), d=700;
+  (function f(t){ var k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); el.textContent=fmt(from+(to-from)*e); if(k<1) requestAnimationFrame(f); })(t0); }
+var anim=null, demo=false;
+function on(id,fn){ var el=document.getElementById(id); if(el) el.onclick=fn; }
+
+/* ===== Ekrani ===== */
+function vStart(){
+  var ages=''; for(var a=16;a<=45;a++) ages+='<option value="'+a+'">'+a+'</option>';
+  view.innerHTML =
+    '<div class="label">Demo aplikacije</div>'+
+    '<div class="hero">Nauči ulagati.<span>Uloži 10 € u hrvatsku inovaciju.</span></div>'+
+    '<p class="lead">Kratke lekcije, simulacija s virtualnim novcem i mikro-ulaganja u provjerene R&amp;D projekte hrvatskih tvrtki, u skladu s EU pravilima o skupnom financiranju.</p>'+
+    '<div class="path"><div><i></i><b>Učenje</b>3 lekcije</div><div><i></i><b>Simulacija</b>1.000 V€</div><div><i></i><b>Ulaganje</b>od 10 €</div></div>'+
+    '<form id="reg" novalidate>'+
+    '<label class="field"><span>Ime</span><input id="name" maxlength="30" autocomplete="given-name" placeholder="npr. Matej"></label>'+
+    '<label class="field"><span>Dob</span><select id="age"><option value="">Odaberi</option>'+ages+'</select></label>'+
+    '<p class="muted" id="err" style="color:#a8321f"></p>'+
+    '<button class="btn" type="submit">Započni</button></form>'+
+    '<button class="auto" id="auto" type="button"><span><b>Pokaži mi u 30 sekundi</b><br><span class="muted">Aplikacija sama prolazi cijeli put do prvog ulaganja</span></span><span aria-hidden="true">→</span></button>'+
+    '<p class="muted" style="margin-top:12px">U pravoj aplikaciji slijedi provjera identiteta preko vanjskog pružatelja. Za mlađe od 18 otvara se podračun pod nadzorom roditelja.</p>';
+  document.getElementById("reg").onsubmit=function(e){
+    e.preventDefault();
+    var n=document.getElementById("name").value.trim(), a=+document.getElementById("age").value;
+    if(!n||!a){ document.getElementById("err").textContent="Upiši ime i odaberi dob."; return; }
+    S.user={name:n, age:a}; save(); go("learn");
+  };
+  on("auto",runDemo);
+}
+
+function vLearn(){
+  var d=doneCount(), lv=level();
+  var h='<p class="muted">Bok, '+esc(S.user.name)+(S.user.age<18?' · račun pod nadzorom roditelja':'')+'</p><h1>Tvoj put ulagača</h1>'+
+    '<div class="box"><div class="row" style="padding-top:0"><span>Razina: <b>'+LEVELS[lv]+'</b></span><span class="muted num">'+S.tokens+' tokena</span></div>'+
+    '<div class="steps">'+LEVELS.map(function(_,i){return '<i class="'+(i<=lv?'on':'')+'"></i>';}).join('')+'</div>'+
+    '<div class="muted">'+LEVELS.join(' → ')+'</div></div>'+
+    '<h2>Lekcije · '+d+' od '+LESSONS.length+'</h2>';
+  LESSONS.forEach(function(l,i){
+    var open = i===0 || S.done[LESSONS[i-1].id];
+    var st = S.done[l.id] ? '<span class="label" style="margin:0">Završeno</span>' :
+             open ? '<button class="btn small" data-l="'+l.id+'">Kreni</button>' : '<span class="muted">Zaključano</span>';
+    h+='<div class="item"><div><div class="t">'+(i+1)+'. '+esc(l.title)+'</div><div class="muted">'+l.min+' min · kviz · +20 tokena'+(l.unlock?' · test znanja za ulaganja':'')+'</div></div>'+st+'</div>';
+  });
+  if(d===LESSONS.length){
+    h+='<div class="box green" style="margin-top:16px"><b>Sve lekcije su završene.</b> Dobio si vaučer od 5 € za prvo realno ulaganje.<br>'+
+      (S.sim.week>=4?'Realna ulaganja su otključana.':'Sljedeći korak: odsimuliraj barem 4 tjedna ulaganja s virtualnim novcem.')+'</div>'+
+      '<button class="btn" id="next">'+(S.sim.week>=4?'Pogledaj R&amp;D projekte':'Idi na simulaciju')+'</button>';
+  } else {
+    h+='<h2>Tjedni izazov</h2><div class="box warn">Složi virtualni portfelj od sve tri vrste imovine i odsimuliraj 4 tjedna. Nagrada: 50 tokena.'+(S.challenge?' <b>Ispunjeno.</b>':'')+'</div>';
+  }
+  view.innerHTML=h;
+  view.querySelectorAll("[data-l]").forEach(function(b){ b.onclick=function(){ go("learn","lesson:"+b.dataset.l); }; });
+  on("next",function(){ go(S.sim.week>=4?"projects":"sim"); });
+}
+
+function vLesson(id){
+  var l=LESSONS.filter(function(x){return x.id===id;})[0], idx=LESSONS.indexOf(l);
+  view.innerHTML='<button class="back" id="back" type="button">← Lekcije</button>'+
+    '<div class="label">Lekcija '+(idx+1)+' od '+LESSONS.length+'</div><h1>'+esc(l.title)+'</h1>'+
+    l.text.map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+
+    '<h2>Kviz</h2><p><b>'+esc(l.q.text)+'</b></p>'+
+    l.q.opts.map(function(o,i){return '<button class="opt" type="button" data-i="'+i+'">'+esc(o)+'</button>';}).join('')+'<div id="fb"></div>';
+  on("back",function(){ go("learn"); });
+  view.querySelectorAll(".opt").forEach(function(b){
+    b.onclick=function(){
+      var fb=document.getElementById("fb");
+      view.querySelectorAll(".opt").forEach(function(x){ x.classList.remove("wrong"); });
+      if(+b.dataset.i===l.q.a){
+        b.classList.add("right"); view.querySelectorAll(".opt").forEach(function(x){ x.disabled=true; });
+        var first=!S.done[l.id];
+        if(first){ S.done[l.id]=true; S.tokens+=20; if(doneCount()===LESSONS.length) S.voucher=5; save(); }
+        fb.innerHTML='<div class="box green">Točno.'+(first?' +20 tokena.':'')+(l.unlock?' Položio si test znanja o rizicima koji traži ECSP.':'')+'</div><button class="btn" id="cont" type="button">Nastavi</button>';
+        on("cont",function(){ go("learn"); });
+      } else {
+        b.classList.add("wrong");
+        fb.innerHTML='<div class="box warn">Nije točno. Pročitaj lekciju još jednom i pokušaj ponovo.</div>';
+      }
+    };
+  });
+}
+
+function chart(hist,animate){
+  var w=360,h=120,p=8,n=WEEKS+1, all=hist.concat([START]);
+  var mn=Math.min.apply(null,all), mx=Math.max.apply(null,all); if(mx-mn<20){ mn-=10; mx+=10; }
+  function x(i){ return p+i*(w-2*p)/(n-1); } function y(v){ return h-p-(v-mn)*(h-2*p)/(mx-mn); }
+  var pts=hist.map(function(v,i){return x(i).toFixed(1)+","+y(v).toFixed(1);}).join(" "), L=hist.length-1;
+  var ticks=''; for(var i=0;i<n;i++) ticks+='<line x1="'+x(i)+'" x2="'+x(i)+'" y1="'+(h-3)+'" y2="'+h+'" stroke="#c9d3cc"/>';
+  return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="Vrijednost virtualnog portfelja po tjednima">'+
+    '<line x1="0" x2="'+w+'" y1="'+y(START).toFixed(1)+'" y2="'+y(START).toFixed(1)+'" stroke="#c9d3cc" stroke-dasharray="3 4"/>'+ticks+
+    (function(){
+      if(L<1) return '';
+      if(!animate) return '<polyline points="'+pts+'" fill="none" stroke="#1d7a45" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+      var prev=hist.slice(0,L).map(function(v,i){return x(i).toFixed(1)+","+y(v).toFixed(1);}).join(" ");
+      var x1=x(L-1),y1=y(hist[L-1]),x2=x(L),y2=y(hist[L]), len=Math.ceil(Math.hypot(x2-x1,y2-y1))+2;
+      return (L>1?'<polyline points="'+prev+'" fill="none" stroke="#1d7a45" stroke-width="2"/>':'')+
+        '<line class="seg-new" style="--len:'+len+'" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#1d7a45" stroke-width="2"/>';
+    })()+
+    '<rect x="'+(x(L)-3)+'" y="'+(y(hist[L])-3)+'" width="6" height="6" fill="#1d7a45"/></svg>';
+}
+function rank(ret){ var below=PEERS.filter(function(v){return v<ret;}).length; return Math.max(1, Math.round(100 - below/PEERS.length*100)); }
+
+function vSim(){
+  var s=S.sim, val=simValue(), ch=(val-START)/START*100, held=ASSETS.some(function(a){return s.units[a.id]>0;});
+  var h='<div class="label">Virtualni novac · bez rizika</div><h1>Simulacija ulaganja</h1>'+
+    '<p class="lead">Rasporedi 1.000 V€, zatim pomiči vrijeme tjedan po tjedan i prati kako se portfelj mijenja. Svi korisnici prolaze isti slijed tjedana, pa se rezultati mogu usporediti.</p>'+
+    '<div class="grid2"><div><div class="muted">Vrijednost portfelja</div><div class="big num" id="simval">'+veur(anim?anim.from:val)+'</div></div>'+
+    '<div><div class="muted">Od početka</div><div class="big num '+(ch>0?'pos':ch<0?'neg':'')+'" id="simch">'+pct(anim?(anim.from-START)/START*100:ch)+'</div></div></div>'+
+    chart(s.history,!!anim)+
+    '<div class="row"><span class="muted">Tjedan <span class="num">'+s.week+'</span> od '+WEEKS+'</span><span class="muted">Slobodno: <span class="num">'+veur(s.cash)+'</span></span></div>';
+  if(s.week>0) h+='<div class="row"><span class="muted">Anonimna rang lista vršnjaka</span><span class="num">top '+rank(ch)+' %</span></div>';
+  h+='<h2>Imovina</h2>';
+  ASSETS.forEach(function(a){
+    var v=s.units[a.id]*s.prices[a.id], last=s.week>0?a.r[s.week-1]:null;
+    h+='<div class="trade"><div><div style="font-weight:600">'+esc(a.name)+'</div><div class="muted">'+esc(a.sub)+' · <span class="num">'+veur(v)+'</span>'+
+      (last!==null?' · prošli tjedan <span class="'+(last>0?'pos':last<0?'neg':'')+'">'+pct(last)+'</span>':'')+'</div></div>'+
+      '<button type="button" data-buy="'+a.id+'"'+(s.cash<100||s.week>=WEEKS?' disabled':'')+'>Kupi 100</button>'+
+      '<button type="button" data-sell="'+a.id+'"'+(v<0.01||s.week>=WEEKS?' disabled':'')+'>Prodaj</button></div>';
+  });
+  h+='<div style="margin-top:16px">';
+  if(s.week<WEEKS){
+    h+='<button class="btn" id="step" type="button"'+(held?'':' disabled')+'>Simuliraj '+(s.week+1)+'. tjedan</button>';
+    if(!held) h+='<p class="muted" style="margin-top:8px">Najprije kupi barem jednu vrstu imovine.</p>';
+  } else h+='<div class="box green"><b>Simulacija je gotova.</b> Završio si s '+veur(val)+' ('+pct(ch)+'), top '+rank(ch)+' % vršnjaka.</div>';
+  h+='</div>';
+  if(s.week>=4 && !S.done.l3) h+='<div class="box warn" style="margin-top:12px">Za realna ulaganja još trebaš završiti lekciju „Rizik i R&amp;D projekti”.</div>';
+  if(unlocked()) h+='<div class="box green" style="margin-top:12px">Realna ulaganja su otključana.</div><button class="btn line" id="toP" type="button">Pogledaj R&amp;D projekte</button>';
+  view.innerHTML=h;
+  if(anim){ var fr=anim.from; anim=null; countUp(document.getElementById("simval"),fr,val,veur); countUp(document.getElementById("simch"),(fr-START)/START*100,ch,pct); }
+  view.querySelectorAll("[data-buy]").forEach(function(b){ b.onclick=function(){ var id=b.dataset.buy; s.units[id]+=100/s.prices[id]; s.cash-=100; save(); render(); }; });
+  view.querySelectorAll("[data-sell]").forEach(function(b){ b.onclick=function(){ var id=b.dataset.sell; s.cash+=s.units[id]*s.prices[id]; s.units[id]=0; save(); render(); }; });
+  on("step",function(){
+    anim={from:simValue()};
+    var w=s.week, mix=ASSETS.filter(function(a){return s.units[a.id]>0;}).length;
+    ASSETS.forEach(function(a){ s.prices[a.id]*=(1+a.r[w]/100); });
+    s.week++; s.history.push(simValue());
+    if(s.week===4){ var bonus=mix===3?50:0; S.tokens+=20+bonus; if(bonus) S.challenge=true; toast(bonus?"Tjedni izazov ispunjen: +70 tokena":"4 tjedna simulacije: +20 tokena"); }
+    save(); render();
+  });
+  on("toP",function(){ go("projects"); });
+}
+
+var filter="Svi";
+function vProjects(){
+  var h='<h1>R&amp;D projekti hrvatskih tvrtki</h1><p class="lead">Svaki projekt prolazi provjeru prije objave i ima informativni list (KIIS). Rizik i ECI score (doprinos ekonomskoj složenosti) prikazani su na ljestvici od 1 do 5.</p>';
+  if(!unlocked()){
+    var need=[]; if(!S.done.l3) need.push("završiti 3 lekcije"); if(S.sim.week<4) need.push("odsimulirati 4 tjedna ("+S.sim.week+"/4)");
+    h+='<div class="box warn"><b>Ulaganja su još zaključana.</b> Potrebno: '+need.join(" i ")+'. Projekte možeš već pregledati.</div>';
+  }
+  h+='<div class="filters">'+["Svi","Agritech","Zdravlje","Energija"].map(function(s){return '<button type="button" class="'+(s===filter?'on':'')+'" data-f="'+s+'">'+s+'</button>';}).join('')+'</div>';
+  PROJECTS.filter(function(p){return filter==="Svi"||p.sector===filter;}).forEach(function(p){
+    var mine=S.investments.filter(function(i){return i.pid===p.id;}).reduce(function(s,i){return s+i.amount;},0);
+    var r=p.raised+mine, pc=Math.min(100,r/p.goal*100), w=S.watch.indexOf(p.id)>=0;
+    h+='<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="label">'+p.sector+' · '+p.model.toLowerCase()+'</div>'+
+      '<div class="t" style="font-weight:600;margin-bottom:6px">'+esc(p.name)+'</div>'+
+      '<div class="muted">Rizik'+scale(p.risk)+' &nbsp; ECI'+scale(p.eci)+'</div>'+
+      '<div class="bar"><i style="width:'+pc.toFixed(0)+'%"></i></div>'+
+      '<div class="row" style="padding:0;border:0"><span class="muted num">'+eur(r,0)+' od '+eur(p.goal,0)+'</span><span class="muted num">'+pc.toFixed(0)+' %</span></div>'+
+      (mine?'<div class="muted pos" style="margin-top:4px">Tvoje ulaganje: '+eur(mine,0)+'</div>':'')+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn line" type="button" data-w="'+p.id+'">'+(w?'Pratiš':'Prati')+'</button><button class="btn" type="button" data-p="'+p.id+'">Detalji</button></div></div>';
+  });
+  if(S.plan==="free") h+='<p class="muted" style="margin-top:12px">Besplatni plan: pratiš '+S.watch.length+' od najviše 2 projekta.</p>';
+  view.innerHTML=h;
+  view.querySelectorAll("[data-f]").forEach(function(b){ b.onclick=function(){ filter=b.dataset.f; render(); }; });
+  view.querySelectorAll("[data-p]").forEach(function(b){ b.onclick=function(){ go("projects","project:"+b.dataset.p); }; });
+  view.querySelectorAll("[data-w]").forEach(function(b){ b.onclick=function(){
+    var id=b.dataset.w, k=S.watch.indexOf(id);
+    if(k>=0) S.watch.splice(k,1);
+    else if(S.plan==="free" && S.watch.length>=2){ toast("Besplatni plan prati najviše 2 projekta. Premium nema ograničenja."); return; }
+    else S.watch.push(id);
+    save(); render(); }; });
+}
+
+var amount=10;
+function vProject(id){
+  var p=byId(id), minor=S.user.age<18;
+  var h='<button class="back" id="back" type="button">← Projekti</button><div class="label">'+p.sector+' · '+p.model.toLowerCase()+'</div><h1>'+esc(p.name)+'</h1>'+
+    '<p>'+esc(p.about)+'</p><div class="muted" style="margin-bottom:6px">Rizik'+scale(p.risk)+' '+p.risk+'/5 &nbsp; ECI'+scale(p.eci)+' '+p.eci+'/5</div>'+
+    '<h2>Informativni list (KIIS)</h2><div class="box">'+p.kiis.map(function(k){return '<div class="row">'+esc(k)+'</div>';}).join('')+'</div>';
+  if(!unlocked()){
+    h+='<div class="box warn">Ulaganje se otključava nakon 3 lekcije i 4 tjedna simulacije.</div><button class="btn line" id="unl" type="button">'+(S.done.l3?'Idi na simulaciju':'Idi na lekcije')+'</button>';
+    view.innerHTML=h; on("back",function(){ go("projects"); }); on("unl",function(){ go(S.done.l3?"sim":"learn"); }); return;
+  }
+  if(S.plan==="free"){
+    h+='<div class="box warn">Mikro-ulaganja su dio Premium paketa. Odaberi paket za nastavak.</div><button class="btn" id="plans" type="button">Odaberi paket</button>';
+    view.innerHTML=h; on("back",function(){ go("projects"); }); on("plans",function(){ go("profile","plans:"+id); }); return;
+  }
+  var v=(!S.voucherUsed&&S.voucher)?Math.min(S.voucher,amount):0;
+  h+='<h2>Iznos ulaganja</h2><div class="seg">'+[10,20,50].map(function(a){return '<button type="button" data-a="'+a+'" class="'+(a===amount?'on':'')+'">'+a+' €</button>';}).join('')+'</div>'+
+    (v?'<p class="muted">Vaučer iz lekcija pokriva '+eur(v,0)+', plaćaš '+eur(amount-v,0)+'.</p>':'')+
+    '<h2>Zaštita ulagača (ECSP)</h2><div class="box">'+
+    '<label class="chk"><input type="checkbox" checked disabled><span><b>Test znanja o rizicima</b><br><span class="muted">Položen u lekciji „Rizik i R&amp;D projekti”</span></span></label>'+
+    '<label class="chk"><input type="checkbox" id="c1"><span><b>Mogu podnijeti gubitak ovog iznosa</b><br><span class="muted">Procjena sposobnosti podnošenja gubitka</span></span></label>'+
+    '<label class="chk"><input type="checkbox" id="c2"><span><b>Pročitao sam informativni list (KIIS)</b></span></label></div>'+
+    '<div class="box warn"><b>Možeš izgubiti cijeli ulog. Ovo nije štednja.</b><br>Nakon potvrde imaš 4 dana da bez troškova odustaneš.</div>'+
+    (minor?'<div class="box">Imaš '+S.user.age+' godina, pa ulaganje mora odobriti roditelj. U demu je odobrenje simulirano.</div>':'')+
+    '<button class="btn" id="ok" type="button" disabled>Potvrdi ulaganje od '+amount+' €</button>';
+  view.innerHTML=h;
+  on("back",function(){ go("projects"); });
+  view.querySelectorAll("[data-a]").forEach(function(b){ b.onclick=function(){ amount=+b.dataset.a; vProject(id); }; });
+  var c1=document.getElementById("c1"), c2=document.getElementById("c2"), ok=document.getElementById("ok");
+  function upd(){ ok.disabled=!(c1.checked&&c2.checked); } c1.onchange=upd; c2.onchange=upd;
+  ok.onclick=function(){
+    S.investments.push({ pid:p.id, amount:amount, day:0, parent:minor, voucher:v });
+    if(v) S.voucherUsed=true;
+    S.tokens+=30; save(); go("projects","done:"+(S.investments.length-1));
+  };
+}
+
+function vDone(k){
+  var i=S.investments[+k]; if(!i){ go("profile"); return; }
+  var p=byId(i.pid), left=4-i.day, d='';
+  for(var j=1;j<=4;j++) d+='<i class="'+(j<=i.day?'gone':'')+'">'+j+'. dan</i>';
+  view.innerHTML=
+    '<svg class="done-mark" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" fill="none" stroke="#1d7a45" stroke-width="2"/><path d="M18 33 l9 9 l19 -20" fill="none" stroke="#1d7a45" stroke-width="3"/></svg>'+
+    '<div class="label rise">Ulaganje zaprimljeno</div><h1 class="rise" style="font-size:30px">Uloženo <span class="num" id="amt">0 €</span></h1>'+
+    '<p class="rise">u projekt <b>'+esc(p.name)+'</b>'+(i.voucher?' · vaučer pokriva '+eur(i.voucher,0):'')+(i.parent?' · čeka odobrenje roditelja':'')+'</p>'+
+    '<div class="box rise"><div class="row" style="padding-top:0"><span>Razdoblje za odustajanje</span><span class="num">još '+left+' dana</span></div><div class="days">'+d+'</div>'+
+    '<div class="muted">Do kraja 4. dana možeš odustati bez troškova. Nakon toga sredstva idu na odvojeni račun projekta.</div></div>'+
+    '<div class="grid2 rise"><div><div class="muted">Impact score</div><div class="big num" id="imp">0</div></div><div><div class="muted">Tokeni</div><div class="big num">+30</div></div></div>'+
+    '<button class="btn" id="toPf" type="button">Pogledaj portfelj</button>'+
+    '<button class="btn line" id="more" type="button" style="margin-top:8px">Još projekata</button>';
+  countUp(document.getElementById("amt"),0,i.amount,function(v){return eur(v,0);});
+  countUp(document.getElementById("imp"),0,impact(),function(v){return String(Math.round(v));});
+  on("toPf",function(){ go("profile"); }); on("more",function(){ go("projects"); });
+}
+
+function vPlans(back){
+  var sel=S.plan==="free"?(S.user.age>=30?"pro":"young"):S.plan;
+  var h='<button class="back" id="back" type="button">← '+(back?'Projekt':'Portfelj')+'</button><h1>Odaberi paket</h1>'+
+    '<p class="lead">Lekcije i simulacija su uvijek besplatni. Godišnja pretplata štedi oko 17 %.</p><div id="pl">';
+  ["free","young","pro"].forEach(function(k){
+    var P=PLANS[k];
+    h+='<label class="plan'+(k===sel?' on':'')+'" data-k="'+k+'"><input type="radio" name="plan" value="'+k+'"'+(k===sel?' checked':'')+'>'+
+      '<div class="row" style="padding:0 0 6px;border:0"><b>'+P.name+'</b><span class="num">'+P.price+'</span></div><div class="muted">'+P.text+'</div>'+
+      (k==="pro"&&S.user.age>=30?'<div class="label" style="margin:8px 0 0">Preporuka za 30+</div>':'')+'</label>';
+  });
+  h+='</div><button class="btn" id="save" type="button">Potvrdi paket</button><p class="muted" style="margin-top:10px">Demo: pretplata se ne naplaćuje.</p>';
+  view.innerHTML=h;
+  view.querySelectorAll(".plan").forEach(function(l){ l.onclick=function(){ sel=l.dataset.k; view.querySelectorAll(".plan").forEach(function(x){ x.classList.toggle("on",x===l); }); }; });
+  on("back",function(){ back?go("projects","project:"+back):go("profile"); });
+  on("save",function(){ S.plan=sel; save(); toast("Paket: "+PLANS[sel].name); back&&sel!=="free"?go("projects","project:"+back):go("profile"); });
+}
+
+function vProfile(){
+  var inv=invested(), fee=inv*AUM_FEE*30/365, n={}; S.investments.forEach(function(i){n[i.pid]=1;}); var np=Object.keys(n).length;
+  var h='<h1>Moj portfelj</h1><p class="muted">'+esc(S.user.name)+', '+S.user.age+' god. · '+LEVELS[level()]+' · <span class="num">'+S.tokens+'</span> tokena · paket: '+PLANS[S.plan].name+'</p>'+
+    '<div class="grid2"><div><div class="muted">Uloženo u R&amp;D</div><div class="big num">'+eur(inv,0)+'</div></div>'+
+    '<div><div class="muted">Impact score</div><div class="big num">'+impact()+'</div></div></div>'+
+    '<h2>Realna ulaganja</h2>';
+  if(!S.investments.length) h+='<p class="muted">Još nemaš realnih ulaganja.</p>';
+  S.investments.forEach(function(i,k){
+    var p=byId(i.pid), left=4-i.day;
+    h+='<div class="item"><div><div class="t">'+esc(p.name)+'</div><div class="muted">'+(left>0?'Razdoblje za odustajanje: još '+left+' '+(left===1?'dan':'dana'):'Potvrđeno · sredstva su na odvojenom računu projekta')+(i.parent?' · odobrio roditelj':'')+(i.voucher?' · vaučer '+eur(i.voucher,0):'')+'</div></div>'+
+      '<div style="text-align:right"><div class="num">'+eur(i.amount,0)+'</div>'+(left>0?'<button class="back" type="button" style="padding:4px 0 0;font-size:13px" data-x="'+k+'">Odustani</button>':'')+'</div></div>';
+  });
+  if(S.investments.length){
+    h+='<div class="row"><span class="muted">AUM naknada 0,75 % godišnje</span><span class="num">'+eur(fee,2)+' / mj.</span></div>';
+    if(S.investments.some(function(i){return i.day<4;})) h+='<button class="btn line" id="day" type="button" style="margin-top:12px">Simuliraj sljedeći dan</button>';
+  }
+  h+='<h2>Utjecaj</h2><div class="box green">Tvoj novac financira <b>'+np+'</b> '+(np===1?'hrvatski R&amp;D projekt':'hrvatska R&amp;D projekta')+'.<br><span class="muted">Impact score = uloženi iznos × ECI score projekta.</span></div>'+
+    '<h2>Virtualni portfelj</h2><div class="row"><span>Vrijednost nakon '+S.sim.week+'. tjedna</span><span class="num">'+veur(simValue())+'</span></div>'+
+    '<h2>Napredak</h2><div class="box"><div class="row"><span>Lekcije</span><span class="num">'+doneCount()+' / '+LESSONS.length+'</span></div>'+
+    '<div class="row"><span>Tjedni simulacije</span><span class="num">'+S.sim.week+' / '+WEEKS+'</span></div>'+
+    '<div class="row"><span>Realna ulaganja</span><span class="num">'+S.investments.length+'</span></div></div>'+
+    '<button class="btn line" id="plans" type="button">Paket: '+PLANS[S.plan].name+' · promijeni</button>';
+  if(!S.investments.length) h+='<button class="btn" id="goP" type="button" style="margin-top:8px">'+(unlocked()?'Uloži prvih 10 €':'Nastavi put do prvog ulaganja')+'</button>';
+  view.innerHTML=h;
+  on("day",function(){ S.investments.forEach(function(i){ if(i.day<4) i.day++; }); save(); render(); });
+  view.querySelectorAll("[data-x]").forEach(function(b){ b.onclick=function(){ var i=S.investments.splice(+b.dataset.x,1)[0]; if(i.voucher) S.voucherUsed=false; S.tokens=Math.max(0,S.tokens-30); save(); toast("Odustao si, "+eur(i.amount,0)+" se vraća bez troškova."); render(); }; });
+  on("plans",function(){ go("profile","plans:"); });
+  on("goP",function(){ go(unlocked()?"projects":(doneCount()<3?"learn":"sim")); });
+}
+
+/* ===== Automatski prikaz ===== */
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function bar(k){ document.getElementById("runbar").style.width=(k*100)+"%"; }
+function click(sel){ var el=view.querySelector(sel); if(el){ el.scrollIntoView({block:"center",behavior:"smooth"}); el.click(); } return !!el; }
+async function runDemo(){
+  if(demo) return; demo=true;
+  S=fresh(); S.user={name:"Matej", age:23}; save(); go("learn"); bar(0.05);
+  toast("Automatski prikaz: Matej, 23 godine, student"); await sleep(2000);
+  for(var k=0;k<LESSONS.length;k++){
+    if(!demo) return;
+    go("learn","lesson:"+LESSONS[k].id); await sleep(k===2?1800:1100);
+    click('.opt[data-i="'+LESSONS[k].q.a+'"]'); await sleep(k===2?1800:900);
+    click("#cont"); bar(0.1+0.1*(k+1)); await sleep(500);
+  }
+  if(!demo) return;
+  toast("Sve tri lekcije završene, dobiven vaučer od 5 €"); await sleep(1600);
+  go("sim"); await sleep(900);
+  var buys=["etf","etf","etf","etf","zse","zse","zse","rd","rd","rd"];
+  for(var b=0;b<buys.length;b++){ if(!demo) return; click('[data-buy="'+buys[b]+'"]'); await sleep(110); }
+  await sleep(500);
+  for(var w=0;w<4;w++){ if(!demo) return; click("#step"); bar(0.45+0.07*(w+1)); await sleep(1300); }
+  await sleep(1200); if(!demo) return;
+  go("projects"); toast("Ulaganja su otključana"); await sleep(1800);
+  go("projects","project:p1"); await sleep(1600);
+  S.plan="young"; save(); toast("Odabran paket Premium Mladi, 2,99 €/mj."); render(); await sleep(1400);
+  var c1=document.getElementById("c1"), c2=document.getElementById("c2");
+  if(c1){ c1.click(); await sleep(500); c2.click(); await sleep(900); }
+  var ok=document.getElementById("ok"); if(ok){ ok.scrollIntoView({block:"center",behavior:"smooth"}); await sleep(700); ok.click(); }
+  bar(1); await sleep(800); bar(0); demo=false;
+}
+
+/* ===== Render ===== */
+function render(){
+  var tabs=document.getElementById("tabs");
+  document.getElementById("hdr").textContent = S.user ? (S.tokens+" tokena · "+LEVELS[level()]) : "Demo";
+  if(!S.user){ tabs.hidden=true; vStart(); return; }
+  tabs.hidden=false;
+  tabs.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.tab===S.tab); });
+  var sc=S.screen||"";
+  if(S.tab==="learn") sc.indexOf("lesson:")===0 ? vLesson(sc.slice(7)) : vLearn();
+  else if(S.tab==="sim") vSim();
+  else if(S.tab==="projects") sc.indexOf("project:")===0 ? vProject(sc.slice(8)) : sc.indexOf("done:")===0 ? vDone(sc.slice(5)) : vProjects();
+  else sc.indexOf("plans:")===0 ? vPlans(sc.slice(6)) : vProfile();
+}
+document.getElementById("tabs").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b) go(b.dataset.tab); });
+document.getElementById("reset").onclick=function(){ demo=false; S=fresh(); filter="Svi"; amount=10; save(); render(); top(); };
+render();
+})();
+</script>
+</body>
+</html>
