@@ -12,7 +12,7 @@
 <style>
   :root{
     --bg:#ffffff; --paper:#f4f7f4; --line:#dde4de; --ink:#141a16; --ink2:#55625a;
-    --green:#1d7a45; --green-dark:#145c33; --green-soft:#eaf4ed; --warn-soft:#fbf6e8; --warn-line:#eadfbe; --neg:#a8321f;
+    --green:#145c33; --green-dark:#0b3d22; --green-soft:#eaf4ed; --warn-soft:#fbf6e8; --warn-line:#eadfbe; --neg:#a8321f;
   }
   *{box-sizing:border-box; border-radius:0}
   html,body{margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans",system-ui,sans-serif; font-size:15px; line-height:1.45; -webkit-text-size-adjust:100%}
@@ -348,13 +348,13 @@ function chart(hist,animate){
     '<line x1="0" x2="'+w+'" y1="'+y(START).toFixed(1)+'" y2="'+y(START).toFixed(1)+'" stroke="#c9d3cc" stroke-dasharray="3 4"/>'+ticks+
     (function(){
       if(L<1) return '';
-      if(!animate) return '<polyline points="'+pts+'" fill="none" stroke="#1d7a45" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+      if(!animate) return '<polyline points="'+pts+'" fill="none" stroke="#145c33" stroke-width="2" vector-effect="non-scaling-stroke"/>';
       var prev=hist.slice(0,L).map(function(v,i){return x(i).toFixed(1)+","+y(v).toFixed(1);}).join(" ");
       var x1=x(L-1),y1=y(hist[L-1]),x2=x(L),y2=y(hist[L]), len=Math.ceil(Math.hypot(x2-x1,y2-y1))+2;
-      return (L>1?'<polyline points="'+prev+'" fill="none" stroke="#1d7a45" stroke-width="2"/>':'')+
-        '<line class="seg-new" style="--len:'+len+'" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#1d7a45" stroke-width="2"/>';
+      return (L>1?'<polyline points="'+prev+'" fill="none" stroke="#145c33" stroke-width="2"/>':'')+
+        '<line class="seg-new" style="--len:'+len+'" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#145c33" stroke-width="2"/>';
     })()+
-    '<rect x="'+(x(L)-3)+'" y="'+(y(hist[L])-3)+'" width="6" height="6" fill="#1d7a45"/></svg>';
+    '<rect x="'+(x(L)-3)+'" y="'+(y(hist[L])-3)+'" width="6" height="6" fill="#145c33"/></svg>';
 }
 function rank(ret){ var below=PEERS.filter(function(v){return v<ret;}).length; return Math.max(1, Math.round(100 - below/PEERS.length*100)); }
 
@@ -470,7 +470,7 @@ function vDone(k){
   var p=byId(i.pid), left=4-i.day, d='';
   for(var j=1;j<=4;j++) d+='<i class="'+(j<=i.day?'gone':'')+'">'+j+'. dan</i>';
   view.innerHTML=
-    '<svg class="done-mark" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" fill="none" stroke="#1d7a45" stroke-width="2"/><path d="M18 33 l9 9 l19 -20" fill="none" stroke="#1d7a45" stroke-width="3"/></svg>'+
+    '<svg class="done-mark" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" fill="none" stroke="#145c33" stroke-width="2"/><path d="M18 33 l9 9 l19 -20" fill="none" stroke="#145c33" stroke-width="3"/></svg>'+
     '<div class="label rise">Ulaganje zaprimljeno</div><h1 class="rise" style="font-size:30px">Uloženo <span class="num" id="amt">0 €</span></h1>'+
     '<p class="rise">u projekt <b>'+esc(p.name)+'</b>'+(i.voucher?' · vaučer pokriva '+eur(i.voucher,0):'')+(i.parent?' · čeka odobrenje roditelja':'')+'</p>'+
     '<div class="box rise"><div class="row" style="padding-top:0"><span>Razdoblje za odustajanje</span><span class="num">još '+left+' dana</span></div><div class="days">'+d+'</div>'+
